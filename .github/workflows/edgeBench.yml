@@ -1,0 +1,81 @@
+name: edgeBench
+
+'on':
+  workflow_dispatch:
+  push:
+    branches: [benchmarks]
+    paths:
+      - 'benchmarks/benchmarkDetector.py'
+      - 'benchmarks/exportOnnx.py'
+      - 'benchmarks/exportReferenceOnnx.py'
+      - 'benchmarks/referenceBenchmark.py'
+      - 'benchmarks/piEstimate.py'
+      - 'benchmarks/sceneFrames/**'
+      - 'src/perception/**'
+      - 'config/robotConfig.yaml'
+      - '.github/workflows/edgeBench.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  arm64:
+    name: ARM64 CPU benchmark and Pi 5 estimate
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install benchmark dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy opencv-python pyyaml psutil onnxruntime onnx ultralytics
+      - name: Fetch YOLO11n weights and export 224 px ONNX
+        run: |
+          mkdir -p models
+          curl -fL --retry 3 -o models/yolo11n.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt
+          python benchmarks/exportOnnx.py
+      - name: Benchmark 224 px deployment pipeline
+        env:
+          PYTHONPATH: src
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+        run: |
+          python benchmarks/benchmarkDetector.py --backend onnx --frames benchmarks/sceneFrames --threads 4 --iterations 100 --warmup 10 --output benchmarks/armOnnx224.json
+          python benchmarks/benchmarkDetector.py --backend ultralytics --frames benchmarks/sceneFrames --threads 4 --iterations 100 --warmup 10 --output benchmarks/armUltralytics224.json
+      - name: Benchmark 224 px single thread
+        env:
+          PYTHONPATH: src
+        run: |
+          OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/benchmarkDetector.py --backend onnx --frames benchmarks/sceneFrames --threads 1 --iterations 100 --warmup 10 --output benchmarks/armOnnx224-1t.json
+          OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/benchmarkDetector.py --backend ultralytics --frames benchmarks/sceneFrames --threads 1 --iterations 100 --warmup 10 --output benchmarks/armUltralytics224-1t.json
+      - name: Measure 640 px reference
+        env:
+          PYTHONPATH: src
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+        run: |
+          python benchmarks/exportReferenceOnnx.py --model models/yolo11n.pt --imgsz 640 --output models/yolo11n-640.onnx
+          python benchmarks/referenceBenchmark.py --model models/yolo11n-640.onnx --imgsz 640 --threads 4 --iterations 100 --warmup 10 --output benchmarks/armReference640.json
+          OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/referenceBenchmark.py --model models/yolo11n-640.onnx --imgsz 640 --threads 1 --iterations 100 --warmup 10 --output benchmarks/armReference640-1t.json
+      - name: Estimate Pi 5
+        run: |
+          python benchmarks/piEstimate.py --onnx224 benchmarks/armOnnx224.json --pytorch224 benchmarks/armUltralytics224.json --reference640 benchmarks/armReference640.json --output benchmarks/armResults.json
+          # the published Pi 5 reference is a 4-thread result; apply the same 4-thread scaling to the 1-thread pipeline
+          python benchmarks/piEstimate.py --onnx224 benchmarks/armOnnx224-1t.json --pytorch224 benchmarks/armUltralytics224-1t.json --reference640 benchmarks/armReference640.json --output benchmarks/armResults-1t.json
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: armResults
+          if-no-files-found: error
+          path: |
+            benchmarks/armOnnx224.json
+            benchmarks/armUltralytics224.json
+            benchmarks/armReference640.json
+            benchmarks/armResults.json
+            benchmarks/armOnnx224-1t.json
+            benchmarks/armUltralytics224-1t.json
+            benchmarks/armReference640-1t.json
+            benchmarks/armResults-1t.json

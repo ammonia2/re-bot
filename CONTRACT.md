@@ -96,6 +96,10 @@ A reference version is already written (pinhole model, monocular distance from b
     cameraMountHeight: 0.9975
     cameraPitch: 0.0
     detectorConfidence: 0.35
+    detectorBackend: ultralytics
+    detectorModelPath: null
+    detectorThreads: 1
+    perceptionLatencySeconds: 0
     trackerMaxAge: 30
     trackerMinHits: 3
     trackerIouThreshold: 0.3
@@ -113,6 +117,10 @@ A reference version is already written (pinhole model, monocular distance from b
 - `cameraForwardOffset` is how far the camera sits ahead of the rover center, in meters. Vision converts camera range to rover-center range with it.
 - `observationSource: visionDirect` is a temporary integration stand-in: detector plus estimator on the most central box, with no tracking or identity. `vision` is the real pipeline.
 - `detectorInputSize` already exists.
+- `detectorBackend` selects `ultralytics` (development, needs PyTorch) or `onnx` (the deployment path). Defaults to `ultralytics`; set `onnx` on the Pi.
+- `detectorModelPath` optionally overrides the default `models/yolo11n.pt` or `models/yolo11n.onnx`. Relative paths are from the repository root.
+- `detectorThreads` sets ONNX Runtime intra-op threads; ignored by the Ultralytics backend. Keep it at 1 for measured deployment numbers.
+- `perceptionLatencySeconds` is simulation-only: 0 keeps every observation; a positive value holds the last observation for `ceil(value / controlStepSeconds)` steps to approximate a slower edge detector. It does not model power or thermal effects. `REBOT_PERCEPTION_LATENCY` overrides it for headless runs.
 - `tracker*` keys tune the OC-SORT tracker: frames a lost track survives (`trackerMaxAge`), hits before a track is reported (`trackerMinHits`), minimum IoU to match (`trackerIouThreshold`), frames back for the motion direction (`trackerDeltaT`), weight of the direction term (`trackerInertia`).
 - `selector*` keys tune re-acquisition by appearance (colour histogram similarity, 0 to 1): minimum similarity to re-lock (`selectorMatchThreshold`), similarity below which the target's own track is dropped as an ID switch (`selectorRejectThreshold`), lead the best match needs over everyone else (`selectorMargin`), frames in a row before re-locking (`selectorConfirmFrames`), appearance samples kept (`selectorGallerySize`).
 - All `tracker*` and `selector*` keys are optional; the code falls back to the values above.

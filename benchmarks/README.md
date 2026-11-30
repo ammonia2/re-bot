@@ -14,7 +14,7 @@ curl -fL --retry 2 -o models/yolo11n.pt https://github.com/ultralytics/assets/re
 
 Webots' Python command must point to this repository's `.venv/bin/python`. The default dev dependencies include large CUDA packages even on a CPU-only laptop. ONNX is an export-only requirement installed separately; the shared dependency files are unchanged. After another `uv sync`, reinstall the export requirements if needed.
 
-Weights and exported models belong under ignored `models/`. Frames, metadata, settings and annotations belong under ignored `data/`. Do not commit them or recorded videos. Share recorded inputs through the team Drive; none have been uploaded by these scripts.
+Weights and exported models belong under ignored `models/`. Frames, metadata, settings and annotations belong under ignored `data/`. Do not commit them or recorded videos. The one exception is the small, fixed CI fixture in `benchmarks/sceneFrames/` (three 640x480 Webots frames); see below. Share everything else through the team Drive.
 
 ## First: simulation feasibility
 
@@ -41,7 +41,7 @@ detections = onnxDetector.detect(frame)
 
 Both return `(x1, y1, x2, y2, confidence)` tuples in original-frame pixels, with COCO class 0 only, thresholding and NMS. Invalid frames and incompatible models raise errors. Missing weights raise `FileNotFoundError`; there are no silent model downloads. Existing `detectorInputSize` and `detectorConfidence` config keys are used; no new shared keys were introduced.
 
-The native backend performs BGR→RGB conversion, square letterboxing, FP32 NCHW normalization, raw YOLO11 decoding, coordinate restoration, clipping and NMS. It expects a COCO YOLO11 export `(1, 84, N)` with `nms=False`, not an end-to-end/NMS export, YOLOX output or quantized input. It imports neither PyTorch nor Ultralytics. Backend/model/thread selection uses optional constructor arguments; the integration owner must wire that selection into the observation factory for Pi deployment. The current factory still uses the development default.
+The native backend performs BGR→RGB conversion, square letterboxing, FP32 NCHW normalization, raw YOLO11 decoding, coordinate restoration, clipping and NMS. It expects a COCO YOLO11 export `(1, 84, N)` with `nms=False`, not an end-to-end/NMS export, YOLOX output or quantized input. It imports neither PyTorch nor Ultralytics. Backend/model/thread selection uses optional constructor arguments, and the observation factory now reads `detectorBackend`, `detectorModelPath` and `detectorThreads` from config. Set `detectorBackend: onnx` on the Pi; the development default stays `ultralytics`.
 
 ## Tests, measurement and export
 
@@ -77,3 +77,11 @@ Recorded laptop: Intel Core i5-5200U, 2 physical/4 logical cores, 14.53 GiB RAM,
 Both produced detections on 33 of 100 repeated inputs because only one of the three input frames was detected. This is not recall on an independent dataset. Raw JSON includes package versions, model/frame hashes, timing scope and hardware. PyTorch and native ONNX agreed on all six initial baseline/calibrated frames, including the five misses; positive box/confidence values agreed within the checked tolerance (0.02 absolute plus 0.01% relative).
 
 Pi results remain pending arrival of hardware. Re-run the native benchmark there with CPU temperature, power supply, throttling state, OS and sustained-run conditions recorded. No Pi or OpenVINO speedup is inferred from these laptop measurements. See [modelComparison.md](modelComparison.md) for the separately sourced model/runtime comparison.
+
+## ARM64 CI and Pi 5 estimate
+
+`.github/workflows/edgeBench.yml` runs on GitHub's `ubuntu-24.04-arm` runner. It installs CPU benchmark dependencies, downloads the official YOLO11n weights, exports the 224 px ONNX model, runs `benchmarkDetector.py` for both backends on `benchmarks/sceneFrames/`, measures a model-only 640 px reference with `referenceBenchmark.py`, and writes `benchmarks/armResults.json` with `piEstimate.py`.
+
+The estimate uses the published Pi 5 YOLO11n ONNX 640 latency (147.20 ms, Ultralytics 8.4.14) divided by the runner's own 640 px latency as the scaling factor. It is labeled an estimate: the runner is a Cobalt 100/Neoverse N2 VM, faster than the Pi 5 Cortex-A76, shared, and without thermal or memory-bandwidth limits.
+
+`benchmarks/sceneFrames/` contains three 640x480 Webots frames as a small CI fixture. They are recorded simulator data, not a dataset; this is a deliberate exception to the "share recorded inputs through Drive" rule, limited to about 540 KB so the ARM workflow can run on the project's own scene.

@@ -21,6 +21,9 @@ cameraMountHeight: 0.9975
 cameraPitch: 0.0
 personHeightMeters: 1.84
 detectorConfidence: 0.35
+detectorBackend: ultralytics # ultralytics for development, onnx for the Pi
+detectorModelPath: null # optional; defaults to models/yolo11n.pt or .onnx for the chosen backend
+detectorThreads: 1
 trackerMaxAge: 30
 trackerMinHits: 3
 trackerIouThreshold: 0.3
@@ -33,6 +36,7 @@ selectorConfirmFrames: 3
 selectorGallerySize: 20
 # navigation
 controlStepSeconds: 0.032
+perceptionLatencySeconds: 0 # simulation-only: hold the last observation to model a slower edge detector
 wheelRadius: 0.0975
 wheelBase: 0.33
 robotRadius: 0.27

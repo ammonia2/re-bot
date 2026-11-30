@@ -128,6 +128,40 @@ Default 420 s scenario, camera only (`observationSource: vision`):
 
 It never entered the storage room.
 
+### Detector benchmarks
+
+The person detector runs on 224 px frames. `detectorBackend` in `config/robotConfig.yaml` selects `ultralytics` (PyTorch, the development default) or `onnx` (ONNX Runtime, the deployment path); both use YOLO11n. `detectorThreads` sets the inference threads (default 1). Each row is 100 timed calls over the three committed Webots frames, including pre- and post-processing.
+
+| Machine | Backend | Threads | Mean / p95 | FPS | Peak RSS |
+| --- | --- | ---: | ---: | ---: | ---: |
+| i7-14700 (GPU lab) | ONNX | 1 | 6.62 / 6.72 ms | 151.0 | 143 MiB |
+| i7-14700 (GPU lab) | Ultralytics | 1 | 8.85 / 8.98 ms | 112.9 | 882 MiB |
+| i5-5200U (laptop) | ONNX | 1 | 38.08 / 44.36 ms | 26.3 | 136 MiB |
+| i5-5200U (laptop) | Ultralytics | 1 | 53.88 / 58.74 ms | 18.6 | 764 MiB |
+| ARM64 CI runner | ONNX | 4 | 10.36 / 15.95 ms | 96.5 | 133 MiB |
+| ARM64 CI runner | Ultralytics | 4 | 23.42 / 24.22 ms | 42.7 | 1027 MiB |
+| ARM64 CI runner | ONNX | 1 | 23.74 / 24.01 ms | 42.1 | 136 MiB |
+| ARM64 CI runner | Ultralytics | 1 | 34.93 / 35.35 ms | 28.6 | 1030 MiB |
+
+The ARM64 runner is GitHub's free `ubuntu-24.04-arm` VM (4 vCPU, Cobalt 100 / Neoverse N2 class), not a Pi. `.github/workflows/edgeBench.yml` runs it on detector or benchmark changes to the `benchmarks` branch, and on demand. The raw results are the JSON files in `benchmarks/`; the repeat run, scaling method and caveats are in `benchmarks/armResults.md`.
+
+#### Pi 5 estimate
+
+There is no Pi 5 measurement yet. To bracket the deployment target, CI measures a model-only YOLO11n ONNX 640 px reference on the ARM runner (55.31 ms) and divides the published Pi 5 figure for the same model (147.20 ms) by it. The resulting 2.66 machine factor is applied to the 224 px pipeline:
+
+| Backend | Threads | Estimated mean / p95 | Estimated FPS |
+| --- | ---: | ---: | ---: |
+| ONNX | 4 | 27.6 / 42.5 ms | 36.3 |
+| Ultralytics | 4 | 62.3 / 64.5 ms | 16.0 |
+| ONNX | 1 | 63.2 / 63.9 ms | 15.8 |
+| Ultralytics | 1 | 93.0 / 94.1 ms | 10.8 |
+
+The table uses the committed run-1 artifact. A repeat of the final commit measured 25.4 ms for 4-thread ONNX and 64.2 ms for 1-thread ONNX; across runs the 4-thread ONNX estimate stayed in 25.4-27.6 ms (36-39 FPS), 4-thread Ultralytics in 62.3-62.8 ms, and 1-thread Ultralytics in 93.0-93.1 ms.
+
+The 1-thread rows match the shipped config (`detectorThreads: 1`); the 4-thread rows show the multi-core ceiling. **These are estimates, not Pi 5 measurements.** The runner is newer and faster than the Pi 5's Cortex-A76, runners are shared VMs, and the scaling does not include thermal throttling, LPDDR4X bandwidth, power draw or camera IO. A real Pi 5 run with `tools/piBenchmark.sh` is still required for the deployment number.
+
+At the 32 ms control step, the 4-thread ONNX mean fits one step but its p95 is a two-step hold; the 1-thread estimates are two-step holds as well. A full 420 s run with a 62 ms perception hold dropped red in-view time from 64% to 49% and spent 46 steps with the range sensor inside the 0.27 m footprint, though it never entered the storage room. Use `REBOT_PERCEPTION_LATENCY` to reproduce a slower detector in simulation (see `docs/piBenchmark.md`).
+
 ### Known limitations
 
 - A person who has not been seen yet and is in a different room is often not found before the search gives up (about a minute).
