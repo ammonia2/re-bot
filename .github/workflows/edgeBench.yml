@@ -63,7 +63,8 @@ jobs:
       - name: Estimate Pi 5
         run: |
           python benchmarks/piEstimate.py --onnx224 benchmarks/armOnnx224.json --pytorch224 benchmarks/armUltralytics224.json --reference640 benchmarks/armReference640.json --output benchmarks/armResults.json
-          python benchmarks/piEstimate.py --onnx224 benchmarks/armOnnx224-1t.json --pytorch224 benchmarks/armUltralytics224-1t.json --reference640 benchmarks/armReference640-1t.json --output benchmarks/armResults-1t.json
+          # the published Pi 5 reference is a 4-thread result; apply the same 4-thread scaling to the 1-thread pipeline
+          python benchmarks/piEstimate.py --onnx224 benchmarks/armOnnx224-1t.json --pytorch224 benchmarks/armUltralytics224-1t.json --reference640 benchmarks/armReference640.json --output benchmarks/armResults-1t.json
       - name: Upload results
         uses: actions/upload-artifact@v4
         with:

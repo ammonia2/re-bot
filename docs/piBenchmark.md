@@ -76,7 +76,7 @@ The Pixel 7's 8 GB is shared with Android. Treat peak RSS above roughly 2 GB as 
 
 ## ARM64 runner estimate (no Pi required)
 
-GitHub's public-repo ARM64 runner (`ubuntu-24.04-arm`) is a real ARM64 CPU, so it gives a second data point while the Pi is unavailable. `.github/workflows/edgeBench.yml` runs the 224 px pipeline for both backends on three committed Webots frames, then measures a model-only YOLO11n ONNX 640 reference and writes `benchmarks/armResults.json`.
+GitHub's public-repo ARM64 runner (`ubuntu-24.04-arm`) is a real ARM64 CPU, so it gives a second data point while the Pi is unavailable. `.github/workflows/edgeBench.yml` runs the 224 px pipeline for both backends on three committed Webots frames at four threads (the multi-core ceiling) and at one thread (the shipped `detectorThreads: 1`), then measures a model-only YOLO11n ONNX 640 reference and writes `benchmarks/armResults.json` and `benchmarks/armResults-1t.json`.
 
 The scaling reference is the published Ultralytics Pi 5 number: **147.20 ms** for YOLO11n, ONNX, FP32, 640 px, model inference only, Ultralytics 8.4.14 ([Raspberry Pi guide](https://docs.ultralytics.com/guides/raspberry-pi/)). The workflow computes
 
