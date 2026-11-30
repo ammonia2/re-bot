@@ -1,0 +1,67 @@
+{
+  "measuredAt": "2026-11-30T20:57:26.450370+05:00",
+  "backend": "onnx",
+  "device": "cpu",
+  "cpu": "Intel(R) Core(TM) i7-14700",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "physicalCores": 20,
+  "logicalCores": 28,
+  "ramGiB": 30.527931213378906,
+  "threads": 1,
+  "packages": {
+    "numpy": "2.5.4",
+    "opencv-python": "5.0.0.93",
+    "onnxruntime": "1.31.0",
+    "onnx": "1.23.2",
+    "ultralytics": "8.4.182",
+    "torch": "2.14.1"
+  },
+  "model": "yolo11n.onnx",
+  "modelSha256": "9173c8db5d9b58a50d82bd96d5c6aefb8257bede04f172a86449311c951f7719",
+  "inputSize": 224,
+  "confidence": 0.35,
+  "frames": [
+    {
+      "name": "person3m.png",
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "sha256": "b2cf3bde46c6ac58e834ad824c7dbc80ad480f582fc4df7a464d935caa919da3"
+    },
+    {
+      "name": "person4m.png",
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "sha256": "397e332a939bbfcd4177fac2a5851bfe503ee7518c4c03bcaa388f8ed20acc42"
+    },
+    {
+      "name": "person5m.png",
+      "shape": [
+        480,
+        640,
+        3
+      ],
+      "sha256": "9d210d9ac4c6323676a7aea175afb3a1a3185fc47844dd66ee6018020ea0989f"
+    }
+  ],
+  "iterations": 100,
+  "warmup": 10,
+  "initializationMs": 69.63909499972942,
+  "elapsedSeconds": 0.6622621949973109,
+  "fps": 150.99759695690625,
+  "latencyMeanMs": 6.622180889971787,
+  "latencyP50Ms": 6.609621499592322,
+  "latencyP95Ms": 6.719081649680447,
+  "processCpuPercent": 99.65841399155812,
+  "machineNormalizedCpuPercent": 3.5592290711270755,
+  "rssAfterMiB": 142.84765625,
+  "processPeakRssMiB": 142.84765625,
+  "framesWithDetections": 66,
+  "scope": "Single process; synchronous detect(), pre/postprocessing included; disk IO, model load, camera and tracking excluded. Peak RSS includes startup/warmup. CPU percent: one fully occupied core equals 100%."
+}

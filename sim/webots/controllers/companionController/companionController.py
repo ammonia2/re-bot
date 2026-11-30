@@ -18,6 +18,7 @@ from voice.speechListener import speechListener
 configPath = Path(__file__).resolve().parents[4] / "config" / "robotConfig.yaml"
 config = yaml.safe_load(configPath.read_text())
 config["observationSource"] = os.environ.get("REBOT_OBSERVATION", config["observationSource"])
+config["perceptionLatencySeconds"] = float(os.environ.get("REBOT_PERCEPTION_LATENCY", config.get("perceptionLatencySeconds", 0)))
 
 people = {"red": "personRed", "blue": "personBlue", "green": "personGreen", "yellow": "personYellow"}
 keyCommands = {"F": "follow me", "R": "follow red", "B": "follow blue", "G": "follow green", "Y": "follow yellow",
