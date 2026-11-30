@@ -28,6 +28,7 @@ def main():
         p95 = result["latencyP95Ms"] * scaling
         return {
             "backend": label,
+            "threads": result.get("threads"),
             "measuredLatencyMeanMs": result["latencyMeanMs"],
             "measuredLatencyP95Ms": result["latencyP95Ms"],
             "measuredFps": result["fps"],
@@ -49,6 +50,7 @@ def main():
             "runnerLatencyMeanMs": reference["latencyMeanMs"],
             "runnerLatencyP95Ms": reference["latencyP95Ms"],
             "runnerFps": reference["fps"],
+            "threads": reference["threads"],
             "scalingFactor": scaling,
             "source": reference["publishedPi5"]["source"],
             "conditions": reference["publishedPi5"]["conditions"],

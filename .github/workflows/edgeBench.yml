@@ -45,6 +45,12 @@ jobs:
         run: |
           python benchmarks/benchmarkDetector.py --backend onnx --frames benchmarks/sceneFrames --threads 4 --iterations 100 --warmup 10 --output benchmarks/armOnnx224.json
           python benchmarks/benchmarkDetector.py --backend ultralytics --frames benchmarks/sceneFrames --threads 4 --iterations 100 --warmup 10 --output benchmarks/armUltralytics224.json
+      - name: Benchmark 224 px single thread
+        env:
+          PYTHONPATH: src
+        run: |
+          OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/benchmarkDetector.py --backend onnx --frames benchmarks/sceneFrames --threads 1 --iterations 100 --warmup 10 --output benchmarks/armOnnx224-1t.json
+          OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/benchmarkDetector.py --backend ultralytics --frames benchmarks/sceneFrames --threads 1 --iterations 100 --warmup 10 --output benchmarks/armUltralytics224-1t.json
       - name: Measure 640 px reference
         env:
           PYTHONPATH: src
@@ -53,9 +59,11 @@ jobs:
         run: |
           python benchmarks/exportReferenceOnnx.py --model models/yolo11n.pt --imgsz 640 --output models/yolo11n-640.onnx
           python benchmarks/referenceBenchmark.py --model models/yolo11n-640.onnx --imgsz 640 --threads 4 --iterations 100 --warmup 10 --output benchmarks/armReference640.json
+          OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/referenceBenchmark.py --model models/yolo11n-640.onnx --imgsz 640 --threads 1 --iterations 100 --warmup 10 --output benchmarks/armReference640-1t.json
       - name: Estimate Pi 5
         run: |
           python benchmarks/piEstimate.py --onnx224 benchmarks/armOnnx224.json --pytorch224 benchmarks/armUltralytics224.json --reference640 benchmarks/armReference640.json --output benchmarks/armResults.json
+          python benchmarks/piEstimate.py --onnx224 benchmarks/armOnnx224-1t.json --pytorch224 benchmarks/armUltralytics224-1t.json --reference640 benchmarks/armReference640-1t.json --output benchmarks/armResults-1t.json
       - name: Upload results
         uses: actions/upload-artifact@v4
         with:
@@ -66,3 +74,7 @@ jobs:
             benchmarks/armUltralytics224.json
             benchmarks/armReference640.json
             benchmarks/armResults.json
+            benchmarks/armOnnx224-1t.json
+            benchmarks/armUltralytics224-1t.json
+            benchmarks/armReference640-1t.json
+            benchmarks/armResults-1t.json
