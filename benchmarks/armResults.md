@@ -5,6 +5,9 @@ Workflow: `edgeBench` on GitHub's `ubuntu-24.04-arm` runner, commit `08be807`.
 - Run 1 (push, 4 threads): https://github.com/ammonia2/re-bot/actions/runs/46462514185
 - Run 2 (manual repeat, 4 threads): https://github.com/ammonia2/re-bot/actions/runs/46463457843
 - Run 3 (4 threads and 1 thread): https://github.com/ammonia2/re-bot/actions/runs/46464801867
+- Run 4 (final workflow repeat): https://github.com/ammonia2/re-bot/actions/runs/46466295554
+
+The final repeat produced scaling 2.60 and estimates of 25.4 ms (ONNX, 4 threads) and 64.2 ms (ONNX, 1 thread), consistent with the 25-28 ms and 63-64 ms ranges above.
 
 `armOnnx224.json`, `armUltralytics224.json`, `armReference640.json` and `armResults.json` are the run 1 four-thread artifact. The `*-1t.json` files and `armResults-1t.json` are the run 3 single-thread results and estimate, recomputed with the four-thread reference as described below.
 

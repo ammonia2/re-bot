@@ -156,6 +156,8 @@ There is no Pi 5 measurement yet. To bracket the deployment target, CI measures 
 | ONNX | 1 | 63.2 / 63.9 ms | 15.8 |
 | Ultralytics | 1 | 93.0 / 94.1 ms | 10.8 |
 
+The table uses the committed run-1 artifact. A repeat of the final commit measured 25.4 ms for 4-thread ONNX and 64.2 ms for 1-thread ONNX; across runs the 4-thread ONNX estimate stayed in 25.4-27.6 ms (36-39 FPS), 4-thread Ultralytics in 62.3-62.8 ms, and 1-thread Ultralytics in 93.0-93.1 ms.
+
 The 1-thread rows match the shipped config (`detectorThreads: 1`); the 4-thread rows show the multi-core ceiling. **These are estimates, not Pi 5 measurements.** The runner is newer and faster than the Pi 5's Cortex-A76, runners are shared VMs, and the scaling does not include thermal throttling, LPDDR4X bandwidth, power draw or camera IO. A real Pi 5 run with `tools/piBenchmark.sh` is still required for the deployment number.
 
 At the 32 ms control step, the 4-thread ONNX mean fits one step but its p95 is a two-step hold; the 1-thread estimates are two-step holds as well. A full 420 s run with a 62 ms perception hold dropped red in-view time from 64% to 49% and spent 46 steps with the range sensor inside the 0.27 m footprint, though it never entered the storage room. Use `REBOT_PERCEPTION_LATENCY` to reproduce a slower detector in simulation (see `docs/piBenchmark.md`).
