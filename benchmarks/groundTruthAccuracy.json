@@ -1,0 +1,134 @@
+{
+  "seed": 7,
+  "revision": "4fd3063",
+  "results": [
+    {
+      "backend": "ultralytics",
+      "inputSize": 224,
+      "frames": 1000,
+      "operatingConfidence": 0.35,
+      "iouThreshold": 0.5,
+      "peopleInView": 612,
+      "recall": 0.5735,
+      "precision": 0.9046,
+      "falsePositives": 37,
+      "framesWithFalsePositive": 34,
+      "ap50": 0.6948,
+      "medianIoU": 0.9116,
+      "medianBearingErrorDeg": 0.2512,
+      "medianRangeRelativeError": 0.0368,
+      "rangeWithin20Percent": 0.9114,
+      "matchesWithoutRange": 1,
+      "fullyVisible": {
+        "people": 375,
+        "recall": 0.7093
+      },
+      "partlyVisible": {
+        "people": 237,
+        "recall": 0.3586
+      },
+      "partlyVisibleEdgeCut": {
+        "people": 201,
+        "recall": 0.398
+      },
+      "partlyVisibleOccluded": {
+        "people": 36,
+        "recall": 0.1389
+      },
+      "fullyVisibleRecallByRange": {
+        "0-2 m": {
+          "people": 0,
+          "recall": null
+        },
+        "2-3 m": {
+          "people": 34,
+          "recall": 0.9412
+        },
+        "3-4 m": {
+          "people": 49,
+          "recall": 0.9388
+        },
+        "4-5 m": {
+          "people": 41,
+          "recall": 0.878
+        },
+        "5-6 m": {
+          "people": 40,
+          "recall": 0.875
+        },
+        "6-8 m": {
+          "people": 59,
+          "recall": 0.7627
+        },
+        "8+ m": {
+          "people": 152,
+          "recall": 0.4737
+        }
+      }
+    },
+    {
+      "backend": "ultralytics",
+      "inputSize": 640,
+      "frames": 1000,
+      "operatingConfidence": 0.35,
+      "iouThreshold": 0.5,
+      "peopleInView": 612,
+      "recall": 0.5637,
+      "precision": 0.9127,
+      "falsePositives": 33,
+      "framesWithFalsePositive": 32,
+      "ap50": 0.6743,
+      "medianIoU": 0.9465,
+      "medianBearingErrorDeg": 0.2007,
+      "medianRangeRelativeError": 0.0312,
+      "rangeWithin20Percent": 0.8841,
+      "matchesWithoutRange": 0,
+      "fullyVisible": {
+        "people": 375,
+        "recall": 0.7253
+      },
+      "partlyVisible": {
+        "people": 237,
+        "recall": 0.308
+      },
+      "partlyVisibleEdgeCut": {
+        "people": 201,
+        "recall": 0.2886
+      },
+      "partlyVisibleOccluded": {
+        "people": 36,
+        "recall": 0.4167
+      },
+      "fullyVisibleRecallByRange": {
+        "0-2 m": {
+          "people": 0,
+          "recall": null
+        },
+        "2-3 m": {
+          "people": 34,
+          "recall": 0.3529
+        },
+        "3-4 m": {
+          "people": 49,
+          "recall": 0.5306
+        },
+        "4-5 m": {
+          "people": 41,
+          "recall": 0.7561
+        },
+        "5-6 m": {
+          "people": 40,
+          "recall": 0.825
+        },
+        "6-8 m": {
+          "people": 59,
+          "recall": 0.8136
+        },
+        "8+ m": {
+          "people": 152,
+          "recall": 0.8026
+        }
+      }
+    }
+  ]
+}

@@ -85,3 +85,31 @@ Pi results remain pending arrival of hardware. Re-run the native benchmark there
 The estimate uses the published Pi 5 YOLO11n ONNX 640 latency (147.20 ms, Ultralytics 8.4.14) divided by the runner's own 640 px latency as the scaling factor. It is labeled an estimate: the runner is a Cobalt 100/Neoverse N2 VM, faster than the Pi 5 Cortex-A76, shared, and without thermal or memory-bandwidth limits.
 
 `benchmarks/sceneFrames/` contains three 640x480 Webots frames as a small CI fixture. They are recorded simulator data, not a dataset; this is a deliberate exception to the "share recorded inputs through Drive" rule, limited to about 540 KB so the ARM workflow can run on the project's own scene.
+
+## Accuracy against simulator ground truth
+
+```bash
+.venv/bin/python -B benchmarks/groundTruthAccuracy.py --frames 1000 --inputSizes 224 640 --report benchmarks/groundTruthAccuracy.json
+.venv/bin/python -B benchmarks/groundTruthAccuracy.py --evaluateOnly --inputSizes 320   # re-score saved frames, no Webots
+```
+
+The committed world runs in a temporary project with all four walkers moving. The rover is teleported to random poses on the walkers' paths (75% facing a person with up to ±0.75 rad of offset, 25% random heading), and each frame is saved with a Webots segmentation mask per person. The mask gives the visible box, so walls, door frames, furniture and other people are counted as occlusion. People with fewer than 150 mask pixels or under 16 px tall are ignored either way. A detection is correct at IoU ≥ 0.5 with the visible box. Recall/precision use the configured confidence (0.35); AP@0.5 sweeps confidence from 0.05. "Fully visible" means not cut by the frame edge and ≥ 85% of the projected body height visible. Frames go to ignored `data/groundTruthAccuracy/`.
+
+2026-11-30, gpu-lab, Ultralytics YOLO11n, 1000 frames (seed 7), 612 scoreable people:
+
+| Input | Recall | Precision | AP@0.5 | Median IoU | Bearing error | Range error (median / within 20%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 224 px | 57.4% | 90.5% | 0.695 | 0.91 | 0.25° | 3.7% / 91% |
+| 640 px | 56.4% | 91.3% | 0.674 | 0.95 | 0.20° | 3.1% / 88% |
+
+| Recall by case | 224 px | 640 px |
+| --- | ---: | ---: |
+| Fully visible (n=375) | 70.9% | 72.5% |
+| Cut by the frame edge (n=201) | 39.8% | 28.9% |
+| Occluded, e.g. doorway (n=36) | 13.9% | 41.7% |
+| Fully visible 2–3 m (n=34) | 94.1% | 35.3% |
+| Fully visible 3–5 m (n=90) | 91.1% | 62.2% |
+| Fully visible 5–8 m (n=99) | 80.8% | 81.8% |
+| Fully visible 8 m+ (n=152) | 47.4% | 80.3% |
+
+224 px is reliable at following distance (2–6 m) and about as precise as 640 px. Its weak spots are people beyond 8 m and partly hidden people. Missed detections, not false positives, are the main error. 640 px is worse up close in this scene, so 224 px is not a compromise at the 2.5 m follow gap. Once matched, bearing and range are accurate enough for the controller.
