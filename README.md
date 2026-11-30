@@ -53,7 +53,7 @@ sim/webots/
   controllers/     Python controllers (companionController for the rover, walker for the people)
 models/            model weights
 experiments/       headless test runner and unit tests
-benchmarks/        detector speed and range-estimate checks
+benchmarks/        detector speed, accuracy and range-estimate checks
 ```
 
 ## Running the simulation
@@ -161,6 +161,17 @@ The table uses the committed run-1 artifact. A repeat of the final commit measur
 The 1-thread rows match the shipped config (`detectorThreads: 1`); the 4-thread rows show the multi-core ceiling. **These are estimates, not Pi 5 measurements.** The runner is newer and faster than the Pi 5's Cortex-A76, runners are shared VMs, and the scaling does not include thermal throttling, LPDDR4X bandwidth, power draw or camera IO. A real Pi 5 run with `tools/piBenchmark.sh` is still required for the deployment number.
 
 At the 32 ms control step, the 4-thread ONNX mean fits one step but its p95 is a two-step hold; the 1-thread estimates are two-step holds as well. A full 420 s run with a 62 ms perception hold dropped red in-view time from 64% to 49% and spent 46 steps with the range sensor inside the 0.27 m footprint, though it never entered the storage room. Use `REBOT_PERCEPTION_LATENCY` to reproduce a slower detector in simulation (see `docs/piBenchmark.md`).
+
+#### Accuracy against simulator ground truth
+
+Speed alone does not say whether the detector finds the person. `benchmarks/groundTruthAccuracy.py` places the rover at 1000 random poses while the walkers move, and has Webots render a mask of where each person really is (occlusion included). It then scores YOLO11n (Ultralytics) on those frames at confidence 0.35 and IoU 0.5:
+
+| Input | Recall | Precision | Fully visible, 2-6 m | Fully visible, 8 m+ | Cut by frame edge | Partly hidden | Range within 20% |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 224 px | 57% | 90% | 90% | 47% | 40% | 14% | 91% |
+| 640 px | 56% | 91% | 58% | 80% | 29% | 42% | 88% |
+
+At the 2.5 m following distance, 224 px finds the person about 90% of the time, with a median bearing error of 0.25 deg and range error of 3.7%. Most of its errors are misses, not false alarms, and they come from far, edge-cut and doorway-occluded people. Method and the full breakdown are in `benchmarks/README.md`; raw numbers in `benchmarks/groundTruthAccuracy.json`.
 
 ### Known limitations
 
