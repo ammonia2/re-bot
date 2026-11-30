@@ -14,7 +14,7 @@ curl -fL --retry 2 -o models/yolo11n.pt https://github.com/ultralytics/assets/re
 
 Webots' Python command must point to this repository's `.venv/bin/python`. The default dev dependencies include large CUDA packages even on a CPU-only laptop. ONNX is an export-only requirement installed separately; the shared dependency files are unchanged. After another `uv sync`, reinstall the export requirements if needed.
 
-Weights and exported models belong under ignored `models/`. Frames, metadata, settings and annotations belong under ignored `data/`. Do not commit them or recorded videos. Share recorded inputs through the team Drive; none have been uploaded by these scripts.
+Weights and exported models belong under ignored `models/`. Frames, metadata, settings and annotations belong under ignored `data/`. Do not commit them or recorded videos. The one exception is the small, fixed CI fixture in `benchmarks/sceneFrames/` (three 640x480 Webots frames); see below. Share everything else through the team Drive.
 
 ## First: simulation feasibility
 
