@@ -81,6 +81,6 @@ Full 420 s standard scenario, baseline vs. the PyTorch estimate (62 ms hold, 2 c
 | Storage-room steps (must be 0) | 0 | 0 |
 | State mix | following 35%, pursuing 12%, searching 27%, idle 24%, blocked 1% | following 19%, pursuing 8%, searching 36%, idle 36%, blocked 0% |
 
-The 62 ms run is a pessimistic proxy for the slower PyTorch path. It lost red earlier, never acquired blue, and spent 46 steps with the range sensor inside the 0.27 m footprint (minimum 0.20 m), although it never entered the storage room. The short 80 ms and 150 ms runs kept red, but the full run shows that a sustained 2-step perception hold is not safe.
+The 62 ms run is a pessimistic proxy for the slower PyTorch path, and because the hold is quantized to control steps, it is also the same 2-step hold produced by the ONNX p95 estimate (42.5 ms). It lost red earlier, never acquired blue, and spent 46 steps with the range sensor inside the 0.27 m footprint (minimum 0.20 m), although it never entered the storage room. The short 80 ms and 150 ms runs kept red, but the full run shows that a sustained 2-step perception hold is not safe.
 
-The ONNX estimate (27.6 ms) is below the 32 ms control step, so the hold is one step and the wrapper behaves like the baseline. The 62 ms run is a stress case, not the ONNX deployment case. The ONNX p95 estimate (42.5 ms) still implies occasional late frames; a full 420 s run on an actual Pi 5 with the real camera is still required.
+The ONNX mean estimate (27.6 ms) is below the 32 ms control step, so the hold is one step and the wrapper behaves like the baseline. Its p95 estimate (42.5 ms) is a 2-step hold and inherits the stress case above. A full 420 s run on an actual Pi 5 with the real camera is still required.
