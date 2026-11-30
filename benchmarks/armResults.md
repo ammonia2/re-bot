@@ -62,6 +62,8 @@ Short headless runs (30 s, `follow red`):
 | 80 ms | 81% | 2.7 m | 0.42 m | 0 | 0 |
 | 150 ms | 83% | 3.0 m | 0.42 m | 0 | 0 |
 
+A 120 s red+blue run at 80 ms kept red in view 73% (baseline 67%, median 2.4 m vs 2.5 m) and found blue 45% in its 60-120 s window (baseline 0%); it had one range-sensor step at 0.23 m and zero storage-room steps. The full 420 s 62 ms run is the stricter test.
+
 Full 420 s standard scenario, baseline vs. the PyTorch estimate (62 ms hold, 2 control steps):
 
 | Metric | Baseline | 62 ms hold |
